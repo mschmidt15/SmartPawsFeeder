@@ -29,7 +29,7 @@ build/
 .piolibdeps/
 .vscode/.browse.vc.db*
 
-# Secrets & local config (keep *.example or template files tracked)
+# Secrets & local config 
 secrets.h
 config_local.h
 config.h
