@@ -1,0 +1,192 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "When_an_HTTP_request_is_received": {
+                "type": "Request",
+                "kind": "Http",
+                "inputs": {
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "device": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string"
+                                    },
+                                    "displayName": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "rule": {
+                                "type": "object",
+                                "properties": {
+                                    "displayName": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "actions": {
+            "Get_device_properties": {
+                "runAfter": {},
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['azureiotcentral-1']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/api/v1/devices/@{encodeURIComponent(triggerBody()?['device']?['id'])}/properties",
+                    "queries": {
+                        "application": "<IOT_CENTRAL_APP_ID>",
+                        "template": "<DTDL_TEMPLATE_ID>"
+                    }
+                }
+            },
+            "Condition": {
+                "actions": {
+                    "Condition_1": {
+                        "actions": {
+                            "Send_an_email_(V2)": {
+                                "type": "ApiConnection",
+                                "inputs": {
+                                    "host": {
+                                        "connection": {
+                                            "name": "@parameters('$connections')['outlook']['connectionId']"
+                                        }
+                                    },
+                                    "method": "post",
+                                    "body": {
+                                        "To": "YOUR_ALERT_EMAIL@example.com",
+                                        "Subject": "High Temp Alert",
+                                        "Body": "<p class=\"editor-paragraph\">The water temperature in the SmartPaws feeder is high!</p>",
+                                        "Importance": "Normal"
+                                    },
+                                    "path": "/v2/Mail"
+                                }
+                            },
+                            "Update_device_properties": {
+                                "runAfter": {
+                                    "Send_an_email_(V2)": [
+                                        "Succeeded"
+                                    ]
+                                },
+                                "type": "ApiConnection",
+                                "inputs": {
+                                    "host": {
+                                        "connection": {
+                                            "name": "@parameters('$connections')['azureiotcentral']['connectionId']"
+                                        }
+                                    },
+                                    "method": "patch",
+                                    "body": {
+                                        "tempAlertLatched": true
+                                    },
+                                    "path": "/api/v1/devices/@{encodeURIComponent(triggerBody()?['device']?['id'])}/properties",
+                                    "queries": {
+                                        "application": "<IOT_CENTRAL_APP_ID>",
+                                        "template": "<DTDL_TEMPLATE_ID>"
+                                    }
+                                }
+                            }
+                        },
+                        "else": {
+                            "actions": {}
+                        },
+                        "expression": {
+                            "and": [
+                                {
+                                    "equals": [
+                                        "@body('Get_device_properties')?['tempAlertLatched']",
+                                        false
+                                    ]
+                                }
+                            ]
+                        },
+                        "type": "If"
+                    }
+                },
+                "runAfter": {
+                    "Get_device_properties": [
+                        "Succeeded"
+                    ]
+                },
+                "else": {
+                    "actions": {
+                        "Update_device_properties_1": {
+                            "type": "ApiConnection",
+                            "inputs": {
+                                "host": {
+                                    "connection": {
+                                        "name": "@parameters('$connections')['azureiotcentral']['connectionId']"
+                                    }
+                                },
+                                "method": "patch",
+                                "body": {
+                                    "tempAlertLatched": false
+                                },
+                                "path": "/api/v1/devices/@{encodeURIComponent(triggerBody()?['device']?['id'])}/properties",
+                                "queries": {
+                                    "application": "<IOT_CENTRAL_APP_ID>",
+                                    "template": "<DTDL_TEMPLATE_ID>"
+                                }
+                            }
+                        }
+                    }
+                },
+                "expression": {
+                    "and": [
+                        {
+                            "equals": [
+                                "@triggerBody()?['rule']?['displayName']",
+                                "High Temp"
+                            ]
+                        }
+                    ]
+                },
+                "type": "If"
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "azureiotcentral-1": {
+                    "id": "/subscriptions/<SUBSCRIPTION_ID>/providers/Microsoft.Web/locations/centralus/managedApis/azureiotcentral",
+                    "connectionId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Web/connections/azureiotcentral",
+                    "connectionName": "azureiotcentral",
+                    "connectionProperties": {}
+                },
+                "outlook": {
+                    "id": "/subscriptions/<SUBSCRIPTION_ID>/providers/Microsoft.Web/locations/centralus/managedApis/outlook",
+                    "connectionId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Web/connections/outlook",
+                    "connectionName": "outlook",
+                    "connectionProperties": {}
+                },
+                "azureiotcentral": {
+                    "id": "/subscriptions/<SUBSCRIPTION_ID>/providers/Microsoft.Web/locations/centralus/managedApis/azureiotcentral",
+                    "connectionId": "/subscriptions/<SUBSCRIPTION_ID>/resourceGroups/<RESOURCE_GROUP>/providers/Microsoft.Web/connections/azureiotcentral",
+                    "connectionName": "azureiotcentral",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}
