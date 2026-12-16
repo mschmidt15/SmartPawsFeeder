@@ -1,6 +1,6 @@
 # SmartPawsFeeder
 
-Automated pet feeder system using a **SAMD21** feeder node, an **ESP32** LoRa gateway, **Azure IoT Central**, and **Azure Logic Apps** for sensor alerts.
+Automated pet feeder system using a SAMD21 feeder node, an ESP32 LoRa gateway, Azure IoT Central, and Azure Logic Apps for sensor alerts.
 
 ## Repository Structure
 - `SmartPaws_SAMD21/` – SAMD21 actuator and sensor node code
