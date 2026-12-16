@@ -1,0 +1,56 @@
+# Compiled / C++ build artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.elf
+*.bin
+*.hex
+*.uf2
+*.map
+*.d
+
+# Arduino IDE / build folders
+build/
+*.ino.cpp
+*.ino.hex
+*.ino.bin
+*.ino.elf
+*.ino.with_bootloader.bin
+*.ino.with_bootloader.hex
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.vscode/.browse.vc.db*
+
+# Secrets & local config (keep *.example or template files tracked)
+secrets.h
+config_local.h
+config.h
+config.py
+credentials.json
+.env
+.env.*
+!.env.example
+
+# Python (test scripts / virtual environments)
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+venv/
+.venv/
+env/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*~
